@@ -1,7 +1,8 @@
 package org.example;
 
 public class Main {
-    public static void main(String[] args) {
+    public static void main(String[] args) 
+    {
         System.out.println("=== Задание 1, 2, 3: Массив 4x4 ===");
 
         // 1. Правильный массив (должен посчитаться)
