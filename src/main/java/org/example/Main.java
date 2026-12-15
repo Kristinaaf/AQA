@@ -73,6 +73,5 @@ public class Main {
         }
         if (!found) {
             System.out.println("Студентов на курсе " + course + " не найдено.");
-        }
     }
 }
