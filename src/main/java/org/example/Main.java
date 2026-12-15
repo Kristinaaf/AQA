@@ -1,90 +1,77 @@
 package org.example;
 
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Set;
+
 public class Main {
-    public static void main(String[] args) 
-    {
-        System.out.println("=== Задание 1, 2, 3: Массив 4x4 ===");
+    public static void main(String[] args) {
+        System.out.println("=== Задание 1: Студенты ===");
 
-        // 1. Правильный массив (должен посчитаться)
-        String[][] validArray = {
-                {"1", "2", "3", "4"},
-                {"5", "6", "7", "8"},
-                {"9", "10", "11", "12"},
-                {"13", "14", "15", "16"}
-        };
+        Set<Student> students = new HashSet<>();
+        students.add(new Student("Иванов", "Группа 1", 1, 4.5));
+        students.add(new Student("Петров", "Группа 1", 1, 2.8)); // На отчисление
+        students.add(new Student("Сидоров", "Группа 2", 2, 3.0)); // Перевести на 3 курс
+        students.add(new Student("Смирнов", "Группа 2", 2, 3.5)); // Перевести на 3 курс
 
-        // 2. Массив неверного размера (вызовет MyArraySizeException)
-        String[][] invalidSizeArray = {
-                {"1", "2", "3"},
-                {"4", "5", "6"},
-                {"7", "8", "9"}
-        };
-
-        // 3. Массив с текстом вместо числа (вызовет MyArrayDataException)
-        String[][] invalidDataArray = {
-                {"1", "2", "3", "4"},
-                {"5", "6", "7", "8"},
-                {"9", "10", "Привет", "12"},
-                {"13", "14", "15", "16"}
-        };
-
-        // Вызываем метод и обрабатываем возможные исключения
-        try {
-            int result1 = sumArray(validArray);
-            System.out.println("Сумма элементов правильного массива: " + result1);
-        } catch (MyArraySizeException | MyArrayDataException e) {
-            System.out.println("Ошибка: " + e.getMessage());
+        System.out.println("Список до обработки:");
+        for (Student s : students) {
+            System.out.println(s);
         }
 
-        try {
-            int result2 = sumArray(invalidSizeArray);
-        } catch (MyArraySizeException | MyArrayDataException e) {
-            System.out.println("Ошибка: " + e.getMessage());
-        }
+        // 1. Удаляем студентов со средним баллом < 3
+        removeLowGradeStudents(students);
 
-        try {
-            int result3 = sumArray(invalidDataArray);
-        } catch (MyArraySizeException | MyArrayDataException e) {
-            System.out.println("Ошибка: " + e.getMessage());
-        }
+        // 2. Переводим остальных на следующий курс
+        promoteStudents(students);
 
+        // 3. Выводим студентов 3-го курса
+        System.out.println("\nСтуденты, которые учатся на 3 курсе:");
+        printStudents(students, 3);
 
-        System.out.println("\n=== Задание 4: ArrayIndexOutOfBoundsException ===");
+        System.out.println("\n=== Задание 2: Телефонный справочник ===");
 
-        // Генерация и поимка ошибки выхода за пределы массива
-        try {
-            int[] arr = new int[5];
-            System.out.println("Пытаемся обратиться к 10-му элементу массива из 5 элементов...");
-            System.out.println(arr[10]);
-        } catch (ArrayIndexOutOfBoundsException e) {
-            System.out.println("Поймали исключение: ArrayIndexOutOfBoundsException! Выход за границы массива.");
+        PhoneBook phoneBook = new PhoneBook();
+        phoneBook.add("Иванов", "123-45-67");
+        phoneBook.add("Иванов", "8900-000-00-00"); // Второй телефон для той же фамилии
+        phoneBook.add("Петров", "555-55-55");
+
+        System.out.println("Телефоны Иванова: " + phoneBook.get("Иванов"));
+        System.out.println("Телефоны Петрова: " + phoneBook.get("Петров"));
+        System.out.println("Телефоны Сидорова: " + phoneBook.get("Сидоров")); // Пустой список
+    }
+
+    // Метод удаления студентов с баллом < 3
+    public static void removeLowGradeStudents(Set<Student> students) {
+        Iterator<Student> iterator = students.iterator();
+        while (iterator.hasNext()) {
+            Student student = iterator.next();
+            if (student.getAverageGrade() < 3) {
+                System.out.println("Отчислен студент: " + student.getName());
+                iterator.remove();
+            }
         }
     }
 
-    // Метод, который проверяет размер, парсит числа и суммирует
-    public static int sumArray(String[][] array) throws MyArraySizeException, MyArrayDataException {
-        // 1. Проверка размера (должно быть 4x4)
-        if (array.length != 4) {
-            throw new MyArraySizeException("Неверный размер массива. Ожидается 4 строки, получено: " + array.length);
-        }
-        for (int i = 0; i < array.length; i++) {
-            if (array[i].length != 4) {
-                throw new MyArraySizeException("Неверный размер массива. В строке " + i + " ожидается 4 столбца, получено: " + array[i].length);
+    // Метод перевода на следующий курс
+    public static void promoteStudents(Set<Student> students) {
+        for (Student student : students) {
+            if (student.getAverageGrade() >= 3) {
+                student.setCourse(student.getCourse() + 1);
             }
         }
+    }
 
-        // 2. Суммирование с проверкой данных
-        int sum = 0;
-        for (int i = 0; i < array.length; i++) {
-            for (int j = 0; j < array[i].length; j++) {
-                try {
-                    sum += Integer.parseInt(array[i][j]);
-                } catch (NumberFormatException e) {
-                    // Если не удалось преобразовать в int, бросаем наше исключение с указанием ячейки
-                    throw new MyArrayDataException("Неверные данные в ячейке [" + i + "][" + j + "]: '" + array[i][j] + "'");
-                }
+    // Метод печати студентов определенного курса
+    public static void printStudents(Set<Student> students, int course) {
+        boolean found = false;
+        for (Student student : students) {
+            if (student.getCourse() == course) {
+                System.out.println(student.getName());
+                found = true;
             }
         }
-        return sum;
+        if (!found) {
+            System.out.println("Студентов на курсе " + course + " не найдено.");
     }
 }
