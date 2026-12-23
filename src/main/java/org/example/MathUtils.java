@@ -1,6 +1,7 @@
 package org.example;
 
 public class MathUtils {
+    // 1. Вычисление факториала
     public long factorial(int n) {
         if (n < 0) throw new IllegalArgumentException("Число не может быть отрицательным");
         long result = 1;
@@ -8,11 +9,13 @@ public class MathUtils {
         return result;
     }
 
+    // 2. Площадь треугольника (по формуле Герона)
     public double triangleArea(double a, double b, double c) {
         double p = (a + b + c) / 2;
         return Math.sqrt(p * (p - a) * (p - b) * (p - c));
     }
 
+    // 3. Арифметические действия
     public int add(int a, int b) { return a + b; }
     public int subtract(int a, int b) { return a - b; }
     public int multiply(int a, int b) { return a * b; }
@@ -21,6 +24,7 @@ public class MathUtils {
         return (double) a / b;
     }
 
+    // 4. Сравнение двух чисел
     public int compare(int a, int b) {
         return Integer.compare(a, b);
     }
